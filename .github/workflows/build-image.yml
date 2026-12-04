@@ -1,13 +1,13 @@
-name: Build HDR image
+name: Build Essential image
 
 on:
   push:
     branches:
-      - svt-av1-hdr
+      - svt-av1-essential
   workflow_dispatch:
 
 concurrency:
-  group: handbrake-hdr
+  group: handbrake-essential
   cancel-in-progress: true
 
 permissions:
@@ -18,7 +18,7 @@ env:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/svt-av1-hdr'
+    if: github.ref == 'refs/heads/svt-av1-essential'
     runs-on: ubuntu-22.04
     steps:
       - name: Free disk space
@@ -38,9 +38,9 @@ jobs:
       - name: Prepare tags
         id: prep
         run: |
-          VERSION="hdr-${GITHUB_SHA::8}"
+          VERSION="essential-${GITHUB_SHA::8}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tags=${DOCKER_IMAGE_NAME}:${VERSION},${DOCKER_IMAGE_NAME}:hdr" >> "$GITHUB_OUTPUT"
+          echo "tags=${DOCKER_IMAGE_NAME}:${VERSION},${DOCKER_IMAGE_NAME}:essential" >> "$GITHUB_OUTPUT"
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -62,9 +62,9 @@ jobs:
           build-args: |
             DOCKER_IMAGE_VERSION=${{ steps.prep.outputs.version }}
           cache-from: |
-            type=gha,scope=handbrake-hdr
+            type=gha,scope=handbrake-essential
             type=registry,ref=ghcr.io/uranite/handbrake-svt-av1-hdr:buildcache
-          cache-to: type=gha,mode=max,scope=handbrake-hdr
+          cache-to: type=gha,mode=max,scope=handbrake-essential
 
       - name: Check HandBrake starts
         env:
@@ -91,4 +91,4 @@ jobs:
           VERSION: ${{ steps.prep.outputs.version }}
         run: |
           docker push "${DOCKER_IMAGE_NAME}:${VERSION}"
-          docker push "${DOCKER_IMAGE_NAME}:hdr"
+          docker push "${DOCKER_IMAGE_NAME}:essential"

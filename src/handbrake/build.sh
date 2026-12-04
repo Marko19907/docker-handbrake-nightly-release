@@ -472,7 +472,7 @@ fi
 patch -d /tmp/handbrake -p1 < "$SCRIPT_DIR"/maximized-window.patch
 
 if [ -d "$SCRIPT_DIR/patches" ]; then
-    log "Applying SVT-AV1-HDR patches..."
+    log "Applying HandBrake patches..."
     for patch in "$SCRIPT_DIR"/patches/*.patch; do
         if [ -f "$patch" ]; then
             log "Applying patch: $(basename "$patch")"
